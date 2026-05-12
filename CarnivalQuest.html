@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>🎪 Carnival Quest — Unit 8: Celebrations!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;background:#000;font-family:'Nunito',sans-serif;touch-action:none}
+canvas{display:block;position:fixed;top:0;left:0}
+#hud{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10}
+
+/* MISSION */
+#mbox{position:absolute;top:12px;left:12px;background:rgba(10,4,40,.93);color:#fff;
+  border-left:4px solid #FFD700;padding:11px 15px;border-radius:8px;max-width:300px;backdrop-filter:blur(8px)}
+.mlab{color:#FFD700;font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+#mt{font-size:13px;line-height:1.6;font-weight:700}
+#mg{color:#AAFFCC;font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2);font-weight:700;display:none}
+
+/* SCORE */
+#sbox{position:absolute;top:12px;right:12px;background:rgba(10,4,40,.93);color:#fff;
+  padding:10px 16px;border-radius:8px;text-align:right;backdrop-filter:blur(8px)}
+.slab{color:#FFD700;font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:2px}
+#sv{font-size:28px;font-weight:900;font-family:'Bangers',cursive;color:#FFD700;line-height:1.1}
+#mc{font-size:11px;color:#aaa;font-weight:700}
+
+/* GRAMMAR REFERENCE */
+#gref{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  background:rgba(10,4,40,.9);color:#fff;padding:8px 16px;border-radius:22px;
+  font-size:12px;font-weight:700;display:flex;gap:14px;backdrop-filter:blur(8px);
+  border:1px solid rgba(255,215,0,.3)}
+.gr-who{color:#FF8DC1}.gr-which{color:#88DDFF}.gr-where{color:#AAFFCC}
+
+/* DIALOGUE */
+#dlg{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);
+  width:min(580px,94vw);background:rgba(8,3,35,.97);border:2px solid;
+  border-radius:14px;padding:16px 20px;display:none;backdrop-filter:blur(10px);pointer-events:all}
+#dlg-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#dlg-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:26px;border:2px solid rgba(255,255,255,.3)}
+#dlg-nm{font-size:16px;font-weight:900;font-family:'Bangers',cursive;letter-spacing:1px}
+#dlg-tx{font-size:14px;line-height:1.7;font-weight:700}
+#dlg-gr{margin-top:9px;padding:8px 12px;background:rgba(255,215,0,.12);border-radius:8px;
+  font-size:12.5px;font-weight:700;color:#FFD700;border-left:3px solid #FFD700}
+#dlg-btn{margin-top:11px;padding:9px 26px;background:linear-gradient(135deg,#FFD700,#FF8C00);
+  border:none;border-radius:20px;font-size:13.5px;font-weight:900;cursor:pointer;
+  color:#000;font-family:'Nunito',sans-serif;pointer-events:all;display:block}
+
+/* INTERACT */
+#ibtn{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#FF4499,#FF8800);color:#fff;
+  padding:11px 26px;border-radius:28px;font-size:13.5px;font-weight:900;
+  display:none;pointer-events:all;cursor:pointer;border:none;font-family:'Nunito',sans-serif;
+  box-shadow:0 4px 20px rgba(255,68,153,.5);animation:pulse .85s infinite}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+
+/* PUZZLE */
+#puzzle{position:absolute;top:0;left:0;width:100%;height:100%;
+  background:rgba(5,2,25,.97);display:none;flex-direction:column;
+  align-items:center;justify-content:center;pointer-events:all;z-index:20;padding:14px}
+#puz-hd{text-align:center;margin-bottom:10px}
+#puz-npc{font-size:30px}
+#puz-title{font-size:22px;font-weight:900;font-family:'Bangers',cursive;color:#FFD700;letter-spacing:1px}
+#puz-ctx{font-size:13px;color:#aaa;font-weight:700;margin:2px 0 8px}
+#puz-gramref{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);border-radius:10px;
+  padding:7px 14px;font-size:12px;font-weight:700;display:flex;gap:14px;margin-bottom:10px}
+#puz-gr{background:rgba(255,215,0,.15);border-radius:8px;padding:8px 13px;
+  font-size:13px;font-weight:700;color:#FFD700;border-left:3px solid #FFD700;
+  max-width:520px;text-align:center;margin-bottom:10px}
+#puz-ans-wrap{background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.35);
+  border-radius:12px;min-height:58px;width:100%;max-width:520px;padding:9px 11px;
+  margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+#puz-bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+  width:100%;max-width:520px;margin-bottom:12px}
+.wbtn{padding:9px 13px;border-radius:10px;font-size:14px;font-weight:900;cursor:pointer;
+  border:none;font-family:'Nunito',sans-serif;transition:transform .12s;user-select:none}
+.wbtn:active{transform:scale(.93)}
+.bank-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.placed-btn{background:linear-gradient(135deg,#185FA5,#1D9E75);color:#fff}
+.rel-btn{background:linear-gradient(135deg,#FFD700,#FF8C00)!important;color:#000!important;font-weight:900!important;box-shadow:0 2px 8px rgba(255,215,0,.4)}
+.rel-placed{background:linear-gradient(135deg,#FF8C00,#FFD700)!important;color:#000!important}
+#puz-btns{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.pbtn{padding:10px 22px;border-radius:22px;font-size:13px;font-weight:900;cursor:pointer;border:none;font-family:'Nunito',sans-serif}
+#puz-check{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000}
+#puz-reset{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.2)}
+#puz-hint{background:rgba(255,215,0,.18);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+#puz-close{background:rgba(255,80,80,.18);color:#FF8080;border:1px solid rgba(255,80,80,.3)}
+#puz-fb{font-size:15px;font-weight:900;height:22px;text-align:center}
+@keyframes shakeAnim{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes correctFlash{0%,100%{background:rgba(255,255,255,.07)}50%{background:rgba(255,215,0,.25)}}
+
+/* VOCAB POPUP */
+#vpop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.5);
+  background:linear-gradient(135deg,#AA1166,#FF8800);color:#fff;
+  padding:26px 34px;border-radius:20px;text-align:center;display:none;
+  max-width:400px;width:92%;box-shadow:0 16px 48px rgba(0,0,0,.65);
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+#vpop.show{transform:translate(-50%,-50%) scale(1)}
+#vpe{font-size:52px;display:block;margin-bottom:5px}
+#vpw{font-size:24px;font-weight:900;font-family:'Bangers',cursive;letter-spacing:1px;margin-bottom:3px}
+#vptr{font-size:14px;opacity:.88;margin-bottom:12px}
+#vps{background:rgba(0,0,0,.28);padding:9px 15px;border-radius:10px;font-size:14px;
+  font-weight:700;margin-bottom:4px;line-height:1.6}
+#vps-gram{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:8px;font-size:12px;margin-bottom:9px;font-weight:700}
+#vppt{font-size:22px;font-weight:900;color:#FFD700;font-family:'Bangers',cursive}
+
+/* VOCAB JOURNAL */
+#vjbtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  background:rgba(10,4,40,.88);color:#FFD700;padding:7px 18px;
+  border-radius:20px;font-size:12px;font-weight:900;pointer-events:all;
+  cursor:pointer;border:1px solid rgba(255,215,0,.4);letter-spacing:.5px}
+
+/* WIN */
+#win{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(3,1,20,.96);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;text-align:center;pointer-events:all;z-index:25;padding:18px;overflow-y:auto}
+.wt{font-family:'Bangers',cursive;font-size:48px;color:#FFD700;letter-spacing:2px;margin:8px 0 3px}
+.wsub{font-size:15px;opacity:.85;font-weight:700;margin-bottom:14px}
+.wsum{background:rgba(255,255,255,.07);padding:17px 22px;border-radius:12px;
+  max-width:500px;width:95%;text-align:left;border:1px solid rgba(255,255,255,.12);margin-bottom:14px}
+.wsum p{padding:4px 0;font-size:13px;font-weight:700;line-height:1.9}
+.wvoc{background:rgba(255,255,255,.05);padding:14px 18px;border-radius:12px;
+  max-width:500px;width:95%;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vitem{font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(255,215,0,.1);color:#FFD700}
+.wplaybtn{padding:13px 36px;font-size:16px;font-weight:900;background:linear-gradient(135deg,#FFD700,#FF8C00);
+  border:none;border-radius:12px;cursor:pointer;color:#000;font-family:'Nunito',sans-serif}
+
+/* MINIMAP */
+#mmap{position:absolute;bottom:12px;right:12px;width:130px;height:115px;
+  border-radius:8px;background:rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.2);overflow:hidden}
+#mmcv{display:block}
+
+/* ROOM TAG */
+#rtag{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,0,0,.8);color:#FFD700;padding:7px 20px;border-radius:22px;
+  font-size:14px;font-weight:900;display:none;pointer-events:none;animation:ftag 2.2s forwards}
+@keyframes ftag{0%,60%{opacity:1}100%{opacity:0}}
+
+/* PROGRESS */
+#prog{position:absolute;bottom:140px;right:12px;background:rgba(10,4,40,.88);
+  color:#fff;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:700;text-align:right}
+#prog-bar{width:100px;height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:4px}
+#prog-fill{height:100%;background:linear-gradient(90deg,#FFD700,#FF4499);border-radius:3px;transition:width .5s}
+
+/* D-PAD */
+#dpad{position:absolute;bottom:16px;left:16px;display:grid;
+  grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:4px;pointer-events:all}
+.dp{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:10px;
+  font-size:18px;cursor:pointer;pointer-events:all;display:flex;align-items:center;
+  justify-content:center;user-select:none;backdrop-filter:blur(4px);-webkit-user-select:none}
+.dp:active{background:rgba(255,215,0,.35)}
+
+/* TOP BAR */
+#topbar{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;pointer-events:all}
+.tbtn{background:rgba(10,4,40,.82);color:rgba(255,255,255,.85);padding:6px 13px;
+  border-radius:18px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
+
+/* STARS */
+.star{position:absolute;font-size:22px;animation:sf 1.1s ease-out forwards;pointer-events:none;z-index:30}
+@keyframes sf{from{transform:translateY(0);opacity:1}to{transform:translateY(-80px);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="mbox"><div class="mlab">🎪 Mission</div><div id="mt">Welcome to the Carnival! Talk to the characters! 🎉</div><div id="mg"></div></div>
+  <div id="sbox"><div class="slab">⭐ Score</div><div id="sv">0</div><div id="mc">0 / 12 words</div></div>
+  <div id="gref">
+    <span class="gr-who">👤 WHO → people</span>
+    <span class="gr-which">🎪 WHICH → things</span>
+    <span class="gr-where">📍 WHERE → places</span>
+  </div>
+  <div id="topbar">
+    <button class="tbtn" onclick="toggleMusic()">🎵 Music</button>
+    <button id="vjbtn2" class="tbtn" onclick="showVocabJournal()">📖 Words</button>
+  </div>
+  <!-- Dialogue -->
+  <div id="dlg">
+    <div id="dlg-top"><div id="dlg-av"></div><div id="dlg-nm"></div></div>
+    <div id="dlg-tx"></div>
+    <div id="dlg-gr"></div>
+    <button id="dlg-btn" onclick="acceptDialogue()">✅ Let's find it!</button>
+  </div>
+  <!-- Interact -->
+  <button id="ibtn" onclick="triggerInteract()">Press E · Interact</button>
+  <!-- PUZZLE -->
+  <div id="puzzle">
+    <div id="puz-hd">
+      <div id="puz-npc"></div>
+      <div id="puz-title">Build the sentence!</div>
+      <div id="puz-ctx"></div>
+    </div>
+    <div id="puz-gramref">
+      <span class="gr-who">👤 WHO → people</span>
+      <span class="gr-which">🎪 WHICH → things</span>
+      <span class="gr-where">📍 WHERE → places</span>
+    </div>
+    <div id="puz-gr"></div>
+    <div style="width:100%;max-width:520px;margin-bottom:5px;font-size:10.5px;color:rgba(255,255,255,.45);font-weight:700">YOUR SENTENCE — tap words to place:</div>
+    <div id="puz-ans-wrap"></div>
+    <div style="width:100%;max-width:520px;margin-bottom:5px;font-size:10.5px;color:rgba(255,255,255,.45);font-weight:700">WORD BANK — <span style="color:#FFD700">gold words = WHO / WHICH / WHERE</span></div>
+    <div id="puz-bank"></div>
+    <div id="puz-btns">
+      <button class="pbtn" id="puz-check" onclick="checkPuzzle()">✅ Check!</button>
+      <button class="pbtn" id="puz-reset" onclick="resetPuzzle()">🔄 Reset</button>
+      <button class="pbtn" id="puz-hint" onclick="hintPuzzle()">💡 Hint (-5)</button>
+      <button class="pbtn" id="puz-close" onclick="closePuzzle()">✖ Close</button>
+    </div>
+    <div id="puz-fb"></div>
+  </div>
+  <!-- Vocab popup -->
+  <div id="vpop"><span id="vpe"></span><div id="vpw"></div><div id="vptr"></div><div id="vps"></div><div id="vps-gram"></div><div id="vppt"></div></div>
+  <!-- Room tag -->
+  <div id="rtag"></div>
+  <!-- Win -->
+  <div id="win">
+    <div style="font-size:66px">🎪</div>
+    <div class="wt">CARNIVAL COMPLETE!</div>
+    <p class="wsub">You found all the vocabulary! Amazing! 🎉🎊</p>
+    <div class="wsum">
+      <p style="color:#FFD700;font-size:14px;margin-bottom:8px">📚 RELATIVE CLAUSES — WHO / WHICH / WHERE</p>
+      <p><span class="gr-who">👤 WHO</span> → for <b>people</b>: "the clown <b>who</b> makes people laugh"</p>
+      <p><span class="gr-which">🎪 WHICH</span> → for <b>things</b>: "the float <b>which</b> has flowers"</p>
+      <p><span class="gr-where">📍 WHERE</span> → for <b>places</b>: "the funfair <b>where</b> we go on rides"</p>
+      <p style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)">
+        ❓ Is that your friend <b>who</b> lives in Spain?<br>
+        ❓ Is this the place <b>where</b> you had your party?<br>
+        ❓ Is this the mask <b>which</b> you bought?
+      </p>
+    </div>
+    <div style="color:#FFD700;font-weight:900;font-size:13px;margin-bottom:8px">🎪 VOCABULARY COLLECTED:</div>
+    <div class="wvoc" id="win-vocab"></div>
+    <button class="wplaybtn" onclick="location.reload()">▶ Play Again!</button>
+  </div>
+  <!-- Minimap -->
+  <div id="mmap"><canvas id="mmcv" width="130" height="115"></canvas></div>
+  <!-- Progress -->
+  <div id="prog">FOUND<div id="prog-bar"><div id="prog-fill" style="width:0%"></div></div></div>
+  <!-- D-Pad -->
+  <div id="dpad">
+    <div></div><div class="dp" id="dp-u">▲</div><div></div>
+    <div class="dp" id="dp-l">◀</div><div></div><div class="dp" id="dp-r">▶</div>
+    <div></div><div class="dp" id="dp-d">▼</div><div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+//  CARNIVAL QUEST — Unit 8: Celebrations!
+//  Grammar: Relative Clauses WHO / WHICH / WHERE
+// ══════════════════════════════════════════════════════
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87CEEB); // sky blue!
+scene.fog=new THREE.Fog(0x87CEEB,30,80);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.insertBefore(renderer.domElement,document.getElementById('hud'));
+
+// ── LIGHTS ──
+scene.add(new THREE.AmbientLight(0xffffff,0.65));
+const sun=new THREE.DirectionalLight(0xfffde8,0.9);
+sun.position.set(15,30,10);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{near:1,far:80,left:-35,right:35,top:35,bottom:-35});
+scene.add(sun);
+// Colorful carnival lights
+[[0xFF4499,0,-10],[0xFFAA00,10,-5],[0x44DDFF,-10,-5],[0xFF6600,0,10]].forEach(([c,x,z])=>{
+  const l=new THREE.PointLight(c,.35,20);l.position.set(x,5,z);scene.add(l);
+});
+
+// ── HELPERS ──
+const ml=c=>new THREE.MeshLambertMaterial({color:c});
+function box(w,h,d,c,px,py,pz){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ml(c));
+  m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function cylinder(rt,rb,h,c,px,py,pz,segs=12){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segs),ml(c));
+  m.position.set(px,py,pz);m.castShadow=true;scene.add(m);return m;
+}
+function cone(r,h,c,px,py,pz,segs=8){
+  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,segs),ml(c));
+  m.position.set(px,py,pz);m.castShadow=true;scene.add(m);return m;
+}
+
+// ── GROUND ──
+box(46,0.3,38,0x5A9A2A,0,-0.15,-1);  // main grass
+box(46,0.32,4,0x666666,0,-0.14,0);   // parade road
+box(46,0.01,4,0xFFFFFF,0,0.01,0);    // road markings base
+// Lane markers
+for(let x=-20;x<=20;x+=4)box(1.5,.01,.18,0xFFFFFF,x,.01,0);
+// Float zone cobblestones
+box(16,.32,14,0xB8A078,-11,-0.14,-9);
+// Funfair ground
+box(16,.32,14,0xB8A078,11,-0.14,-9);
+// Fireworks field (darker grass)
+box(14,.32,10,0x4A8A1A,13,-0.14,11);
+// Costume shop ground
+box(14,.32,10,0xB8A078,-13,-0.14,11);
+
+// ── CARNIVAL ENTRANCE ──
+// Gate posts
+box(1.2,6,1.2,0xFFD700,-5,3,14);box(1.2,6,1.2,0xFFD700,5,3,14);
+// Banner top
+box(11.5,1.2,.4,0xFF2222,0,6.6,14);
+// "CARNIVAL" sign
+box(9,.9,.35,0xFF8800,0,5.4,14);
+// Decorative flags
+[[-4.5,7.2],[4.5,7.2],[-2,7.5],[2,7.5],[0,7.8]].forEach(([x,y])=>
+  box(.6,.6,.6,[0xFF4444,0xFFFF44,0x44FF44,0xFF4499,0x44AAFF][(x+10)%5],x,y,14));
+// Entrance path
+box(8,.33,4,0xDEB887,0,-0.13,12);
+
+// ── BUNTING ALONG PARADE ROUTE ──
+for(let x=-19;x<=19;x+=2){
+  const c=[0xFF4444,0xFFFF44,0x44FF44,0xFF4499,0x44AAFF,0xFF8800][Math.abs(x)%6];
+  box(.5,.5,.5,c,x,3.5,-2.5);
+  box(.5,.5,.5,c,x,3.5, 2.5);
+}
+// Poles holding bunting
+for(let x=-18;x<=18;x+=6){
+  box(.18,4,.18,0xAA8855,x,2,-2.5);box(.18,4,.18,0xAA8855,x,2,2.5);
+}
+
+// ── FLOAT ZONE (left, z=-2 to -16) ──
+// Fence
+for(let z=-15;z<=-3;z+=2)box(.18,1.8,.18,0xAA8855,-20.5,.9,z);
+// Float 1 — flowers (TARGET: float_flowers)
+const floatFlowers=box(9,.85,4.5,0xF5E040,-10,.43,-12);floatFlowers.userData={id:'float_flowers'};
+box(9,.35,4.7,0xFF4499,-10,.9,-12); // top trim
+for(let i=0;i<5;i++){const x=-8+i*2;box(.6,2,.6,0x228B22,x,1.85,-12);box(2,.6,2,[0xFF4499,0xFF88CC,0xFF2266,0xFFAA00,0xFF6699][i],x,3.0,-12);}
+// Wheels
+box(.5,.5,4.7,0x333333,-6.5,.05,-12);box(.5,.5,4.7,0x333333,-13.5,.05,-12);
+// Flag on float
+box(.1,3,.1,0x888888,-14.5,1.5,-11);box(1.5,.8,.1,0xFF2222,-13.7,3.0,-11);
+
+// Float 2 — dragon (TARGET: float2_obj)
+const float2=box(9,.85,4.5,0xFF4422,-16,.43,-12);float2.userData={id:'float2'};
+box(9,.35,4.7,0xFF6600,-16,.9,-12);
+// Dragon body
+box(5,1.4,1.5,0xFF3300,-16,1.85,-12);
+box(2.2,1.6,1.6,0xFF2200,-19.6,1.88,-12); // head
+box(1,1.8,.8,0xFF5500,-13.5,1.7,-12); // tail
+box(1,.4,1,0xFFAA00,-20.5,2.9,-12); // snout
+// Dragon eyes
+box(.3,.3,.3,0x000000,-19.2,2.55,-11.3);box(.3,.3,.3,0x000000,-20,2.55,-11.3);
+box(.5,.5,4.7,0x333333,-12.5,.05,-12);box(.5,.5,4.7,0x333333,-19.5,.05,-12);
+
+// Mask on pole (TARGET: mask_obj)
+box(.15,3.5,.15,0xAA8855,-6,1.75,-8); // pole
+const maskObj=box(1.8,1.4,.25,0xFF6600,-6,3.6,-8);maskObj.userData={id:'mask_obj'};
+box(.5,.4,.28,0x000000,-6.5,3.7,-8);box(.5,.4,.28,0x000000,-5.5,3.7,-8); // eyes
+box(.9,.25,.28,0x333333,-6,3.1,-8); // mouth
+// Mask decorations
+box(.25,1.5,.25,0xFFD700,-6.8,4.5,-8);box(.25,1.5,.25,0xFFD700,-5.2,4.5,-8);
+
+// Decorative arch over float zone
+box(14,.5,.5,0xFF4444,-12,5.5,-16);
+box(.5,5.5,.5,0xFF4444,-19,3,-16);box(.5,5.5,.5,0xFF4444,-5,3,-16);
+
+// ── FUNFAIR (right, z=-2 to -16) ──
+// Entrance arch (TARGET: funfair_obj)
+const funfairL=box(.9,7,.9,0xFF4444,7.5,3.5,-12);
+const funfairR=box(.9,7,.9,0xFF4444,14.5,3.5,-12);
+const funfairTop=box(7.8,1,.8,0xFFFF00,11,7.2,-12);
+const funfairSign=box(6,1.8,.4,0xFF8800,11,5.8,-12);
+funfairSign.userData={id:'funfair_obj'};
+// Lights on arch
+for(let y=1;y<=6;y+=1.2)[7.5,14.5].forEach(x=>box(.35,.35,.35,[0xFF4444,0xFFFF44,0xFF4499,0x44AAFF,0xFF8800][y%5],x,y,-12));
+
+// Ferris wheel
+box(.4,11,.4,0x888888,15,5.5,-10); // center pole
+for(let a=0;a<8;a++){const angle=a*Math.PI/4;const r=4;const rx=Math.cos(angle)*r,ry=Math.sin(angle)*r;box(.3,.3,5.5,0xAAAAAA,15+rx,5.5+ry,-10);}
+for(let a=0;a<8;a++){const angle=a*Math.PI/4;const r=4.5;const c=[0xFF4444,0xFFFF44,0x44FF44,0xFF4499,0x44AAFF,0xFF8800,0xFFFFFF,0x44FFFF][a];box(.8,.8,.8,c,15+Math.cos(angle)*r,5.5+Math.sin(angle)*r,-10);}
+
+// Bumper cars area
+box(6,.25,5,0x888888,17,-0.12,-5.5); // arena
+for(let i=0;i<4;i++)box(.9,.6,1.4,[0xFF4444,0x4444FF,0x44FF44,0xFFFF44][i],14.5+i*1.8,.3,-5.5);
+
+// Clown character (TARGET: clown_char)
+const clownBody=box(.75,1.2,.6,0xFF4499,12.5,.6,-6.5);clownBody.userData={id:'clown_char'};
+const clownHead=box(.72,.72,.72,0xFFCBA4,12.5,1.56,-6.5);
+cylinder(.55,.55,.35,0xFF2222,12.5,2.15,-6.5); // red nose area
+box(.12,.12,.08,0x000000,12.25,1.65,-7); box(.12,.12,.08,0x000000,12.75,1.65,-7); // eyes
+box(.3,.08,.08,0xFF2222,12.5,1.45,-7); // smile
+cone(.45,1,0xFFFF00,12.5,2.7,-6.5); // clown hat
+// polka dot shirt decorations
+for(let i=0;i<4;i++)box(.18,.18,.18,[0xFFFF00,0x44FFFF,0xFF8800,0xFF4444][i],-0.2+i*.25,0.6+i*.2,-7);
+box(.22,.65,.23,0xFF4499,12.8,.6,-6.5);box(.22,.65,.23,0xFF4499,12.2,.6,-6.5); // arms
+
+// ── STAGE (left mid) ──
+box(10,1.3,7,0x8B4513,-13,.65,3); // stage floor
+box(10,.2,7.5,0xA05A1A,-13,1.32,3); // stage top edge
+// Curtains
+box(2.5,5.5,.4,0xFF2222,-18.5,4.25,6.5);box(2.5,5.5,.4,0xFF2222,-8.5,4.25,6.5);
+box(10,5.5,.4,0x2222BB,-13,4.25,7); // backdrop
+// Stage lights
+[-16,-13,-10].forEach(x=>box(.4,.4,.4,0xFFFF88,x,6.8,6.8));
+// Stars on backdrop
+for(let i=0;i<6;i++)box(.4,.4,.1,0xFFD700,-17+i*2,4.5+Math.random()*2,6.8);
+
+// Musician character (TARGET: musician_char)
+const musicianBody=box(.72,1.2,.58,0x2255AA,-11.5,.6,3.5);musicianBody.userData={id:'musician_char'};
+box(.6,.56,.56,0xFFCBA4,-11.5,1.57,3.5); // head
+box(.67,.24,.62,0x3B2314,-11.5,1.86,3.5); // hair
+box(.12,.12,.08,0x111111,-11.65,1.61,3.1);box(.12,.12,.08,0x111111,-11.35,1.61,3.1); // eyes
+box(.23,.07,.06,0xFF5555,-11.5,1.46,3.1); // mouth
+box(.22,.68,.23,0x2255AA,-11.9,.61,3.5);box(.22,.68,.23,0x2255AA,-11.1,.61,3.5); // arms
+// Drum instrument
+cylinder(.45,.45,.5,0xCC4400,-11.5,.25,2.7);cylinder(.5,.5,.08,0xDDDDDD,-11.5,.52,2.7);
+box(.5,.04,1.2,0x8B4513,-11.5,.52,2.7);// drum stick
+box(.08,.5,.08,0x8B4513,-11.3,.52,3.0);
+
+// ── CENTRAL AREA (parade zone) ──
+// Confetti on ground
+for(let i=0;i<30;i++)box(.3,.02,.3,[0xFF4444,0xFFFF44,0x44FF44,0xFF4499,0x44AAFF][i%5],
+  -8+Math.random()*16,.01,-1.5+Math.random()*3);
+
+// Dancer on parade (TARGET: dancer_char)
+const dancerBody=box(.68,1.2,.55,0xFF1177,-1,.6,.2);dancerBody.userData={id:'dancer_char'};
+box(.58,.54,.54,0xFFCBA4,-1,1.57,.2); // head
+box(.65,.22,.6,0xD2691E,-1,1.86,.2); // hair
+box(.12,.12,.08,0x111111,-1.14,1.61,-.15);box(.12,.12,.08,0x111111,-.86,1.61,-.15); // eyes
+// Dance skirt (wide)
+cone(1.1,1,0xFF4499,-1,-.1,.2);
+// Arms up (dancer pose)
+box(.22,.55,.23,0xFF1177,-1.42,.85,.2,Math.PI*.25);box(.22,.55,.23,0xFF1177,-.58,.85,.2,-Math.PI*.25);
+
+// Dragon on parade (TARGET: dragon_char)
+const dragonBody=box(1.6,1.6,1.4,0xFF5500,3.5,.8,.1);dragonBody.userData={id:'dragon_char'};
+box(1.4,1.2,1.2,0xFF3300,5.2,.9,.1); // dragon head
+box(1.1,.9,.9,0xFF6600,1.8,.7,.1); // dragon body 2
+box(.8,.6,.6,0xFF7700,0.8,.6,.1); // tail
+// Dragon features
+box(.5,.5,.5,0x222222,5.8,1.1,-.5);box(.5,.5,.5,0x222222,5.8,1.1,.7); // eyes  
+box(.6,.25,.3,0xFF0000,5.5,.5,-.35);box(.6,.25,.3,0xFF0000,5.5,.5,.45); // nostrils
+// Dragon scales
+for(let i=0;i<5;i++)box(.4,.35,.3,0xFF4400,1+i*.8,1.4,.1);
+// Legs with people carrying (simple boxes below)
+box(2.5,.3,1.2,0x663300,3.5,-.05,.1);
+
+// Street sign (TARGET: street_sign) 
+box(.15,4,.15,0xAA8855,6,2,4.5); // pole
+const streetSign=box(3.5,1.2,.25,0x2244AA,6,4.2,4.5);streetSign.userData={id:'street_sign'};
+box(3.3,1,.15,0x3355CC,6,4.2,4.45); // sign board
+// Arrow on sign
+box(1.5,.25,.14,0xFFFFFF,5.8,4.2,4.42);box(.4,.7,.14,0xFFFFFF,4.95,4.2,4.42);
+
+// ── COSTUME SHOP (left, z=7-15) ──
+// Tent
+box(10,3.5,8,0xFF4444,-13.5,1.75,11);
+box(11,1.5,9,0xFFFFFF,-13.5,3.75,11); // white tent top
+cone(2,3,0xFF2222,-13.5,5.75,11); // tent peak
+// Entrance
+box(3,2.8,.3,0xFFD700,-13.5,1.4,6.85); // door frame
+// Window displays
+box(1.5,2,.2,0xFFDDAA,-16.5,1.5,7.05);box(1.5,2,.2,0xFFDDAA,-10.5,1.5,7.05);
+
+// Costume mannequin (TARGET: costume_obj)
+box(.15,3,.15,0x888888,-17,1.5,10); // stand
+const costumeObj=box(.65,1.3,.5,0x9944CC,-17,.65+1.25,10);costumeObj.userData={id:'costume_obj'};
+box(.6,.56,.56,0xFFCBA4,-17,2.8,10); // head
+// Elaborate costume decorations
+box(.8,.4,.55,0xFFD700,-17,1.6,10); // belt/sash
+for(let i=0;i<5;i++)box(.2,.2,.55,[0xFF4444,0xFFFF44,0x44AAFF,0xFF4499,0x44FF44][i],-17.3+i*.15,2+i*.1,10);
+cone(.55,.8,0x9944CC,-17,.05,10); // skirt
+
+// Pirate character (TARGET: pirate_char)
+const pirateBody=box(.72,1.2,.58,0x111133,-10.5,.6,10);pirateBody.userData={id:'pirate_char'};
+box(.6,.56,.56,0xFFCBA4,-10.5,1.57,10); // head
+box(.67,.24,.62,0x111111,-10.5,1.86,10); // hair
+box(.12,.12,.08,0x111111,-10.65,1.61,9.7);box(.12,.12,.08,0x111111,-10.35,1.61,9.7); // eyes
+box(.25,.07,.06,0xFF5555,-10.5,1.46,9.7); // mouth
+box(.22,.68,.23,0x111133,-10.9,.61,10);box(.22,.68,.23,0x111133,-10.1,.61,10); // arms
+// Pirate hat
+box(.72,.25,.62,0x111111,-10.5,2.12,10);
+box(.5,.5,.5,0x111111,-10.5,2.5,10);
+box(.72,.08,.62,0xFFFFFF,-10.5,2.0,10); // hat band
+// Skull & crossbones on hat
+box(.2,.2,.1,0xFFFFFF,-10.5,2.55,9.65);
+// Sword
+box(.08,.9,.08,0xCCCCCC,-9.9,.3,10);box(.5,.08,.08,0xCCCCCC,-9.9,.05,10);
+// Eye patch
+box(.25,.15,.05,0x111111,-10.35,1.65,9.62);
+
+// Rack with costumes
+box(.15,2.5,.15,0x888888,-15,1.25,10);box(.15,2.5,.15,0x888888,-12,1.25,10);
+box(3,.15,.15,0x888888,-13.5,2.5,10);
+// Hanging costumes
+[0xFF4444,0x4444FF,0xFF8800,0x44AA44].forEach((c,i)=>box(.8,1.6,.1,c,-14.7+i*.9,1.7,9.85));
+
+// ── FIREWORKS FIELD (right, z=7-15) ──
+// Viewing fence
+for(let z=8;z<=14;z+=2)box(.18,1.6,.18,0x888855,7.2,.8,z);
+// Fireworks rockets on stands (TARGET: fireworks_obj)
+const fireworksObj=box(1.2,.4,1.2,0x555555,14.5,.2,10);fireworksObj.userData={id:'fireworks_obj'};
+cylinder(.15,.2,2.5,0xFF4422,14.5,1.6,10); // rocket
+cone(.25,.6,0xFF2200,14.5,3.1,10); // tip
+// More rockets
+[[12,3,11],[16,2.2,10],[13,2.8,13],[15.5,3.5,12]].forEach(([x,h,z])=>{
+  cylinder(.12,.18,h,0x334466,x,h/2,z);cone(.2,.5,[0xFF4444,0xFFFF44,0xFF4499,0x44AAFF][(x*z)%4],x,h+.25,z);
+});
+// Burst stars on ground
+for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,r=4;
+  box(.2,.02,.2,[0xFF4444,0xFFFF44,0xFF4499,0x44AAFF][i%4],13+Math.cos(a)*r,.01,11+Math.sin(a)*r);
+}
+// Viewing platform
+box(6,.4,3,0x8B6030,13,.2,14);
+// Don Carlos figure preview
+box(.15,2,.15,0x888888,18,1,12);box(2,.5,.15,0x888888,18,2.12,12); // sign post
+
+// ── FOOD STALLS along parade ──
+[[-8,4,0xFF4444],[-4,4,0xFFFF44],[4,4,0x44AAFF],[8,4,0xFF4499]].forEach(([x,z,c])=>{
+  box(2.5,2.2,1.2,c,x,1.1,z);box(3,.4,1.5,c,x,2.35,z); // stall
+  box(2.4,.05,1.4,0xFFFFEE,x,2.58,z); // counter
+  box(1.2,1.8,.15,0xFFFFEE,x,1.1,z+.68); // display window
+});
+
+// ── CROWD DECORATIONS ──
+for(let i=0;i<20;i++){
+  const x=-18+Math.random()*36,z=-1.8+Math.random()*3.6;
+  if(Math.abs(x)<5)continue; // keep road clear
+  const c=[0xFF4444,0xFFFF44,0xFF4499,0x4499FF,0xFF8800][Math.floor(Math.random()*5)];
+  box(.55,1.2,.45,c,x,.6,z);box(.5,.45,.45,0xFFCBA4,x,1.55,z);
+}
+
+// ── NPCS ──
+function makeNPC(cfg){
+  const g=new THREE.Group();g.position.set(cfg.x,0,cfg.z);scene.add(g);
+  const p=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ml(c));m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m;};
+  p(.75,1.25,.6,cfg.body,0,.63,0);
+  const head=p(.62,.58,.58,cfg.skin,0,1.58,0);
+  p(.68,.26,.63,cfg.hair,0,1.87,0);
+  p(.1,.1,.07,0x111111,-.15,1.62,-.3);p(.1,.1,.07,0x111111,.15,1.62,-.3);
+  p(.26,.07,.06,cfg.mouth||0xFF5555,0,1.47,-.3);
+  const armL=p(.21,.68,.23,cfg.body,-.49,.62,0);
+  const armR=p(.21,.68,.23,cfg.body,.49,.62,0);
+  if(cfg.skirt)p(.82,.42,.65,cfg.skirt,0,.18,0);
+  if(cfg.glasses){p(.28,.11,.05,0x555555,-.19,1.63,-.31);p(.28,.11,.05,0x555555,.19,1.63,-.31);p(.14,.05,.05,0x555555,0,1.63,-.31);}
+  if(cfg.hat){p(.7,.28,.65,cfg.hat,0,2.12,0);p(.45,.45,.45,cfg.hat,0,2.45,0);}
+  const arrowG=new THREE.Group();arrowG.position.y=2.4;
+  const ac=new THREE.Mesh(new THREE.ConeGeometry(.2,.5,6),new THREE.MeshBasicMaterial({color:0xFFD700}));arrowG.add(ac);
+  g.add(arrowG);
+  g.userData={...cfg,armL,armR,arrowG,head,missionsDone:0,totalMissions:2};
+  return g;
+}
+
+const NPCS_LIST=[];
+// Pedro - entrance guide (green tour outfit)
+const NPC_PEDRO=makeNPC({id:'pedro',name:'Pedro',emoji:'🧑',x:0,z:11.5,body:0x2ECC71,skin:0xFFCBA4,hair:0x4B3621,voicePitch:1.0,voiceRate:.9,bc:'#2ECC71'});
+// Emma - float zone (pink dancer costume)
+const NPC_EMMA=makeNPC({id:'emma',name:'Emma',emoji:'👩',x:-12,z:-8,body:0xFF69B4,skin:0xFFCBA4,hair:0xD2691E,skirt:0xFF4499,voicePitch:1.18,voiceRate:.88,bc:'#FF69B4'});
+// Carla - funfair (rainbow clown colours)
+const NPC_CARLA=makeNPC({id:'carla',name:'Carla',emoji:'😊',x:12,z:-8,body:0xFF8800,skin:0xFFCBA4,hair:0xFF4499,voicePitch:1.22,voiceRate:.9,bc:'#FF8800'});
+// Alex - stage (music outfit)
+const NPC_ALEX=makeNPC({id:'alex',name:'Alex',emoji:'🧑',x:-15,z:2,body:0x3355CC,skin:0xFFCBA4,hair:0x3B2314,voicePitch:.88,voiceRate:.88,bc:'#3355CC'});
+// Señora García - costume shop (elaborate purple)
+const NPC_GARCIA=makeNPC({id:'garcia',name:'Señora García',emoji:'👩',x:-14,z:12,body:0x9944CC,skin:0xFFCBA4,hair:0x8B4513,glasses:true,skirt:0x7722AA,voicePitch:1.1,voiceRate:.8,bc:'#9944CC'});
+// Don Carlos - fireworks (orange elderly)
+const NPC_CARLOS=makeNPC({id:'carlos',name:'Don Carlos',emoji:'👴',x:15,z:12,body:0xE67E22,skin:0xFFCBA4,hair:0xDDDDDD,glasses:true,voicePitch:.8,voiceRate:.78,bc:'#E67E22'});
+NPCS_LIST.push(NPC_PEDRO,NPC_EMMA,NPC_CARLA,NPC_ALEX,NPC_GARCIA,NPC_CARLOS);
+
+// ── PLAYER ──
+const player=new THREE.Group();player.position.set(0,0,12.5);scene.add(player);
+function pbox(w,h,d,c,px,py,pz){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ml(c));m.position.set(px,py,pz);m.castShadow=true;player.add(m);return m;}
+pbox(.65,1.15,.55,0x2255CC,0,.58,0);pbox(.53,.5,.5,0xFFCBA4,0,1.37,0);
+pbox(.57,.19,.55,0x3B2314,0,1.64,0);
+pbox(.11,.11,.07,0x111111,-.13,1.41,-.27);pbox(.11,.11,.07,0x111111,.13,1.41,-.27);
+pbox(.26,.07,.06,0xFF5555,0,1.27,-.27);
+const pArmL=pbox(.21,.7,.23,0x2255CC,-.44,.6,0);
+const pArmR=pbox(.21,.7,.23,0x2255CC,.44,.6,0);
+pbox(.25,.62,.26,0x1A3A8A,-.17,.04,0);pbox(.25,.62,.26,0x1A3A8A,.17,.04,0);
+const shd=new THREE.Mesh(new THREE.CircleGeometry(.36,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.2}));
+shd.rotation.x=-Math.PI/2;shd.position.y=-.1;player.add(shd);
+// Navigation arrow
+const navArrowG=new THREE.Group();navArrowG.position.y=2.8;
+const nac=new THREE.Mesh(new THREE.ConeGeometry(.3,.75,6),new THREE.MeshBasicMaterial({color:0xFFD700}));
+nac.rotation.z=-Math.PI/2;navArrowG.add(nac);
+const nas=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.8,6),new THREE.MeshBasicMaterial({color:0xFFD700}));
+nas.rotation.z=Math.PI/2;nas.position.x=-.7;navArrowG.add(nas);
+player.add(navArrowG);navArrowG.visible=false;
+
+// ── TARGET POSITIONS (for arrow) ──
+const TARGET_POS={
+  float_flowers:{x:-10,z:-12},float2:{x:-16,z:-12},
+  mask_obj:{x:-6,z:-8},funfair_obj:{x:11,z:-12},
+  clown_char:{x:12.5,z:-6.5},musician_char:{x:-11.5,z:3.5},
+  dancer_char:{x:-1,z:.2},dragon_char:{x:3.5,z:.1},
+  fireworks_obj:{x:14.5,z:10},costume_obj:{x:-17,z:10},
+  pirate_char:{x:-10.5,z:10},street_sign:{x:6,z:4.5},
+};
+
+// ── AUDIO ──
+let audioCtx=null,masterGain=null,musicPlaying=true,musicTimer=null;
+const NF={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,
+  C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,
+  C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5};
+function initAudio(){if(audioCtx)return;audioCtx=new(window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=.28;masterGain.connect(audioCtx.destination);}
+function pn(freq,start,dur,type,vol){if(!audioCtx)return;const f=typeof freq==='number'?freq:NF[freq];if(!f)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(masterGain);o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(vol||.06,start+.01);g.gain.setValueAtTime(vol||.06,start+dur*.82);g.gain.linearRampToValueAtTime(0,start+dur);o.start(start);o.stop(start+dur+.05);}
+// Festive carnival melody (faster, major key)
+const MEL=['C5,.25','E5,.25','G5,.25','C6,.25','G5,.25','E5,.25','C5,.5',
+  'D5,.25','F5,.25','A5,.25','D6,.25','A5,.25','F5,.25','D5,.5',
+  'E5,.25','G5,.25','B5,.25','E6,.25','B5,.25','G5,.25','E5,.5',
+  'C5,.5','E5,.25','G5,.25','C6,.5','E6,.25','G5,.25','C5,.5'];
+const BAS=['C3,2','G3,1','F3,1','G3,2','C3,2','A3,1','F3,1'];
+function schedMusic(){
+  if(!audioCtx||!musicPlaying)return;
+  const BPS=160/60,t=audioCtx.currentTime+.05;
+  let mt=t;MEL.forEach(s=>{const[n,b]=s.split(',');const d=parseFloat(b)/BPS;pn(n,mt,d*.82,'square',.045);mt+=d;});
+  let bt=t;BAS.forEach(s=>{const[n,b]=s.split(',');const d=parseFloat(b)/BPS;pn(n,bt,d*.85,'triangle',.030);bt+=d;});
+  musicTimer=setTimeout(schedMusic,(mt-t)*1000-150);
+}
+function toggleMusic(){initAudio();musicPlaying=!musicPlaying;document.querySelector('#topbar .tbtn').textContent='🎵 Music '+(musicPlaying?'ON':'OFF');if(musicPlaying)schedMusic();else clearTimeout(musicTimer);}
+function sfxWin(){initAudio();[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>pn(f,audioCtx.currentTime,.18,'sine',.22),i*90));}
+function sfxWrong(){initAudio();pn(200,audioCtx.currentTime,.3,'square',.15);}
+function sfxClick(){initAudio();pn(880,audioCtx.currentTime,.08,'sine',.18);setTimeout(()=>pn(1100,audioCtx.currentTime,.08,'sine',.18),80);}
+window.addEventListener('click',()=>{initAudio();if(musicPlaying&&!musicTimer)schedMusic();},{once:true});
+window.addEventListener('keydown',()=>{initAudio();if(musicPlaying&&!musicTimer)schedMusic();},{once:true});
+
+// ── SPEECH ──
+const synth=window.speechSynthesis;
+function speak(text,cfg){if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));u.lang='en-GB';u.pitch=cfg?.voicePitch||1;u.rate=cfg?.voiceRate||.9;u.volume=.8;const v=synth.getVoices()||[];const pv=v.find(vv=>vv.lang.startsWith('en')&&(cfg?.voicePitch>=1.1?vv.name.match(/female|samantha|moira|kate/i):vv.name.match(/male|daniel|alex|fred/i)));if(pv)u.voice=pv;synth.speak(u);}
+
+// ── MISSIONS DATA ──
+const MISSIONS=[
+  {npcId:'pedro',speech:"Find the float which has big flowers on it! It's in the Float Zone!",
+   missionText:"Find the float with flowers! (Float Zone)",
+   grammar:"This is the float <b>WHICH</b> has big flowers.",
+   gramType:'WHICH',targetId:'float_flowers',
+   emoji:'🌸',word:'float',transl:'carroza',
+   sentence:'This is the float which has big flowers.',
+   words:['This','is','the','float','which','has','big','flowers'],pts:100},
+
+  {npcId:'pedro',speech:"Find the pirate who is wearing a black hat! He's near the costume shop!",
+   missionText:"Find the pirate near the Costume Shop!",
+   grammar:"He's the pirate <b>WHO</b> is wearing a black hat.",
+   gramType:'WHO',targetId:'pirate_char',
+   emoji:'🏴‍☠️',word:'pirate',transl:'pirata',
+   sentence:"He's the pirate who is wearing a black hat.",
+   words:["He's",'the','pirate','who','is','wearing','a','black','hat'],pts:100},
+
+  {npcId:'emma',speech:"Find the musician who plays the drums! She's near the stage!",
+   missionText:"Find the musician playing drums! (Stage)",
+   grammar:"She's the musician <b>WHO</b> plays the drums.",
+   gramType:'WHO',targetId:'musician_char',
+   emoji:'🥁',word:'musician',transl:'músico/a',
+   sentence:"She's the musician who plays the drums.",
+   words:["She's",'the','musician','who','plays','the','drums'],pts:100},
+
+  {npcId:'emma',speech:"Find the mask which looks like a dragon! It's on a pole in the Float Zone!",
+   missionText:"Find the dragon mask on a pole! (Float Zone)",
+   grammar:"It's the mask <b>WHICH</b> looks like a dragon.",
+   gramType:'WHICH',targetId:'mask_obj',
+   emoji:'🎭',word:'mask',transl:'máscara / careta',
+   sentence:"It's the mask which looks like a dragon.",
+   words:["It's",'the','mask','which','looks','like','a','dragon'],pts:100},
+
+  {npcId:'carla',speech:"Find the funfair where children go on rides! Look for the big entrance arch!",
+   missionText:"Find the funfair entrance! (Funfair Zone)",
+   grammar:"That's the funfair <b>WHERE</b> children go on rides.",
+   gramType:'WHERE',targetId:'funfair_obj',
+   emoji:'🎡',word:'funfair',transl:'feria de atracciones',
+   sentence:"That's the funfair where children go on rides.",
+   words:["That's",'the','funfair','where','children','go','on','rides'],pts:100},
+
+  {npcId:'carla',speech:"Find the clown who makes everyone laugh! He's at the funfair!",
+   missionText:"Find the clown at the Funfair!",
+   grammar:"He's the clown <b>WHO</b> makes everyone laugh.",
+   gramType:'WHO',targetId:'clown_char',
+   emoji:'🤡',word:'clown',transl:'payaso/a',
+   sentence:"He's the clown who makes everyone laugh.",
+   words:["He's",'the','clown','who','makes','everyone','laugh'],pts:100},
+
+  {npcId:'alex',speech:"Find the dancer who wore a red costume! She's on the parade street!",
+   missionText:"Find the dancer on the Parade Street!",
+   grammar:"She's the dancer <b>WHO</b> wore a red costume.",
+   gramType:'WHO',targetId:'dancer_char',
+   emoji:'💃',word:'dancer',transl:'bailarín/a',
+   sentence:"She's the dancer who wore a red costume.",
+   words:["She's",'the','dancer','who','wore','a','red','costume'],pts:100},
+
+  {npcId:'alex',speech:"Find the place where we can see the fireworks! It's on the right side!",
+   missionText:"Find the fireworks area! (Fireworks Field)",
+   grammar:"That's the place <b>WHERE</b> we see the fireworks.",
+   gramType:'WHERE',targetId:'fireworks_obj',
+   emoji:'🎆',word:'fireworks',transl:'fuegos artificiales',
+   sentence:"That's the place where we see the fireworks.",
+   words:["That's",'the','place','where','we','see','the','fireworks'],pts:100},
+
+  {npcId:'garcia',speech:"Find the costume which has bright stars on it! It's in my shop!",
+   missionText:"Find the starred costume in the Costume Shop!",
+   grammar:"It's the costume <b>WHICH</b> has bright stars.",
+   gramType:'WHICH',targetId:'costume_obj',
+   emoji:'👗',word:'costume',transl:'disfraz',
+   sentence:"It's the costume which has bright stars.",
+   words:["It's",'the','costume','which','has','bright','stars'],pts:100},
+
+  {npcId:'garcia',speech:"Find the dragon which is in the big carnival parade! Look on the parade street!",
+   missionText:"Find the dragon on the Parade Street!",
+   grammar:"That's the dragon <b>WHICH</b> is in the parade.",
+   gramType:'WHICH',targetId:'dragon_char',
+   emoji:'🐉',word:'dragon',transl:'dragón',
+   sentence:"That's the dragon which is in the parade.",
+   words:["That's",'the','dragon','which','is','in','the','parade'],pts:100},
+
+  {npcId:'carlos',speech:"Find the street where they watch the parade! Look for the sign!",
+   missionText:"Find the parade street sign! (Central area)",
+   grammar:"This is the street <b>WHERE</b> they watch the parade.",
+   gramType:'WHERE',targetId:'street_sign',
+   emoji:'🎊',word:'street / parade',transl:'calle del desfile',
+   sentence:'This is the street where they watch the parade.',
+   words:['This','is','the','street','where','they','watch','the','parade'],pts:100},
+
+  {npcId:'carlos',speech:"Find the float which looks like a big dragon! Check the Float Zone!",
+   missionText:"Find the dragon float! (Float Zone)",
+   grammar:"That's the float <b>WHICH</b> looks like a dragon.",
+   gramType:'WHICH',targetId:'float2',
+   emoji:'🎠',word:'float (dragon)',transl:'carroza dragón',
+   sentence:"That's the float which looks like a dragon.",
+   words:["That's",'the','float','which','looks','like','a','dragon'],pts:100},
+];
+
+// ── GAME STATE ──
+let score=0,totalDone=0;
+const npcDone={};
+const activeMissions={};
+let nearNPC=null,nearTarget=null;
+let dialogueMission=null,popupActive=false,puzzleActive=false;
+const $=id=>document.getElementById(id);
+const collectedWords={};
+
+function updateUI(){
+  $('sv').textContent=score;
+  $('mc').textContent=`${totalDone}/12 words`;
+  $('prog-fill').style.width=(totalDone/12*100)+'%';
+}
+
+function getNPC(id){return NPCS_LIST.find(n=>n.userData.id===id);}
+function getNPCMissions(npcId){return MISSIONS.filter(m=>m.npcId===npcId);}
+
+// Vocab journal
+function showVocabJournal(){
+  const words=Object.entries(collectedWords);
+  if(words.length===0){showRoomTag('No words collected yet!');return;}
+  let txt='📖 COLLECTED: ';
+  words.forEach(([w,t])=>txt+=`${w}(${t}) `);
+  $('mt').textContent=txt;
+}
+window.showVocabJournal=showVocabJournal;
+
+// ── DIALOGUE ──
+function openDialogue(npc,mission){
+  dialogueMission=mission;
+  const d=$('dlg');
+  d.style.borderColor=npc.userData.bc;
+  $('dlg-av').style.background=npc.userData.bc;
+  $('dlg-av').textContent=npc.userData.emoji;
+  $('dlg-nm').textContent=npc.userData.name;
+  $('dlg-nm').style.color=npc.userData.bc;
+  $('dlg-tx').innerHTML=mission.speech;
+  $('dlg-gr').innerHTML='📚 '+mission.grammar+' <span style="font-size:11px;color:#aaa">[Use '+mission.gramType+' because: '+{WHO:'it\'s a person',WHICH:'it\'s a thing',WHERE:'it\'s a place'}[mission.gramType]+']</span>';
+  d.style.display='block';
+  speak(mission.speech,npc.userData);
+}
+
+function acceptDialogue(){
+  if(!dialogueMission)return;
+  $('dlg').style.display='none';
+  const m=dialogueMission;dialogueMission=null;
+  activeMissions[m.targetId]=m;
+  $('mt').innerHTML=`${getNPC(m.npcId)?.userData.emoji} <b>${m.missionText}</b>`;
+  $('mg').innerHTML='📚 '+m.grammar;$('mg').style.display='block';
+  updateUI();showRoomTag('Find: '+m.word+' '+m.emoji);sfxClick();
+}
+window.acceptDialogue=acceptDialogue;
+
+// ── PUZZLE SYSTEM ──
+let pzState=null;
+const REL_WORDS=['who','which','where'];
+
+function showPuzzle(mission){
+  puzzleActive=true;
+  pzState={mission,correct:mission.words,items:mission.words.map((w,i)=>({text:w,key:i,placed:false})),placed:[],hintUsed:0};
+  pzState.items.sort(()=>Math.random()-.5);
+  $('puz-npc').textContent=getNPC(mission.npcId)?.userData.emoji||'';
+  $('puz-ctx').textContent=mission.missionText;
+  $('puz-gr').innerHTML='📚 '+mission.grammar;
+  $('puz-fb').textContent='';
+  $('puzzle').style.display='flex';
+  renderPuzzle();
+  speak('Now build the sentence!',{voicePitch:1,voiceRate:.9});
+}
+
+function renderPuzzle(){
+  const ansWrap=$('puz-ans-wrap'),bank=$('puz-bank');
+  ansWrap.innerHTML='';bank.innerHTML='';
+  if(pzState.placed.length===0){
+    ansWrap.innerHTML='<span style="color:rgba(255,255,255,.3);font-size:13px">Tap words to build the sentence...</span>';
+  } else {
+    pzState.placed.forEach((item,pos)=>{
+      const btn=document.createElement('button');
+      const isRel=REL_WORDS.includes(item.text.toLowerCase());
+      btn.className='wbtn '+(isRel?'rel-placed':'placed-btn');
+      btn.textContent=item.text;
+      btn.onclick=()=>{pzState.placed.splice(pos,1);pzState.items.find(i=>i.key===item.key).placed=false;renderPuzzle();};
+      ansWrap.appendChild(btn);
+    });
+  }
+  pzState.items.filter(i=>!i.placed).forEach(item=>{
+    const btn=document.createElement('button');
+    const isRel=REL_WORDS.includes(item.text.toLowerCase());
+    btn.className='wbtn '+(isRel?'rel-btn':'bank-btn');
+    btn.textContent=item.text;
+    btn.onclick=()=>{item.placed=true;pzState.placed.push(item);renderPuzzle();};
+    bank.appendChild(btn);
+  });
+}
+
+function checkPuzzle(){
+  const placed=pzState.placed.map(i=>i.text);
+  if(JSON.stringify(placed)===JSON.stringify(pzState.correct)){
+    $('puz-ans-wrap').style.animation='correctFlash .6s ease';
+    $('puz-fb').style.color='#FFD700';$('puz-fb').textContent='✅ Excellent! Perfect sentence!';
+    sfxWin();
+    setTimeout(()=>{closePuzzle();completeMission(pzState.mission,pzState.hintUsed);},950);
+  } else {
+    $('puz-ans-wrap').style.animation='shakeAnim .45s ease';
+    $('puz-fb').style.color='#FF6666';
+    const hasRel=placed.some(w=>REL_WORDS.includes(w.toLowerCase()));
+    $('puz-fb').textContent=hasRel?'❌ Check the order! WHO/WHICH/WHERE is highlighted in gold 🌟':'❌ Remember: WHO/WHICH/WHERE must be in the sentence!';
+    sfxWrong();setTimeout(()=>{$('puz-ans-wrap').style.animation='';},600);
+  }
+}
+function resetPuzzle(){pzState.placed=[];pzState.items.forEach(i=>i.placed=false);pzState.items.sort(()=>Math.random()-.5);$('puz-fb').textContent='';renderPuzzle();}
+function hintPuzzle(){const hIdx=pzState.placed.length;if(hIdx>=pzState.correct.length)return;const hw=pzState.correct[hIdx];const item=pzState.items.find(i=>i.text===hw&&!i.placed);if(item){item.placed=true;pzState.placed.push(item);pzState.hintUsed++;renderPuzzle();$('puz-fb').style.color='#FFD700';$('puz-fb').textContent='💡 Hint: +1 word placed! -5 points';}}
+function closePuzzle(){puzzleActive=false;pzState=null;$('puzzle').style.display='none';}
+window.checkPuzzle=checkPuzzle;window.resetPuzzle=resetPuzzle;window.hintPuzzle=hintPuzzle;window.closePuzzle=closePuzzle;
+
+// ── MISSION COMPLETION ──
+function completeMission(mission,hints){
+  const pts=Math.max(mission.pts-(hints||0)*5,10);
+  score+=pts;totalDone++;
+  npcDone[mission.npcId]=(npcDone[mission.npcId]||0)+1;
+  delete activeMissions[mission.targetId];
+  collectedWords[mission.word]=mission.transl;
+  updateUI();showVocabPopup(mission,pts);sfxWin();spawnStars();
+  if(npcDone[mission.npcId]>=2)getNPC(mission.npcId).userData.arrowG.visible=false;
+  const remaining=Object.values(activeMissions);
+  if(remaining.length>0){
+    const next=remaining[0];
+    $('mt').innerHTML=`${getNPC(next.npcId)?.userData.emoji} <b>${next.missionText}</b>`;
+    $('mg').innerHTML='📚 '+next.grammar;$('mg').style.display='block';
+  } else if(totalDone<12){
+    $('mt').innerHTML='Talk to another carnival character! 🎪';$('mg').style.display='none';
+  }
+}
+
+function showVocabPopup(m,pts){
+  popupActive=true;
+  $('vpe').textContent=m.emoji;$('vpw').textContent=m.word;
+  $('vptr').textContent='🇪🇸 '+m.transl;
+  $('vps').innerHTML='📚 '+m.sentence.replace(/(who|which|where)/gi,w=>`<b style="color:#FFD700">${w}</b>`);
+  const typeInfo={WHO:'👤 WHO → for PEOPLE',WHICH:'🎪 WHICH → for THINGS',WHERE:'📍 WHERE → for PLACES'};
+  $('vps-gram').innerHTML=typeInfo[m.gramType]||'';
+  $('vppt').textContent='+'+pts+' ⭐';
+  const p=$('vpop');p.style.display='block';
+  setTimeout(()=>p.classList.add('show'),10);
+  setTimeout(()=>{
+    p.style.display='none';p.classList.remove('show');popupActive=false;
+    if(totalDone>=12){
+      // Fill win vocab
+      const wv=$('win-vocab');wv.innerHTML='';
+      Object.entries(collectedWords).forEach(([w,t])=>{const d=document.createElement('div');d.className='vitem';d.textContent=`${w} → ${t}`;wv.appendChild(d);});
+      setTimeout(()=>$('win').style.display='flex',400);
+    }
+  },3600);
+}
+
+// ── INTERACTION ──
+function triggerInteract(){
+  if(popupActive||puzzleActive)return;sfxClick();
+  if(nearNPC){
+    const npc=nearNPC;npc.lookAt(player.position.x,npc.position.y,player.position.z);
+    const done=npcDone[npc.userData.id]||0;
+    const npcMs=getNPCMissions(npc.userData.id);
+    if(done>=npcMs.length){speak('Thanks! You found all my words!',npc.userData);$('mt').innerHTML=npc.userData.emoji+' <b>'+npc.userData.name+':</b> "All done! ✅ Great work!"';return;}
+    const nextM=npcMs[done];
+    if(activeMissions[nextM.targetId]){speak(nextM.speech,npc.userData);return;}
+    openDialogue(npc,nextM);return;
+  }
+  if(nearTarget){
+    const mission=activeMissions[nearTarget];
+    if(mission)showPuzzle(mission);
+    else showRoomTag('Talk to a character first!');
+  }
+}
+window.triggerInteract=triggerInteract;
+
+// ── TARGET MESHES ──
+const targetMeshes={float_flowers:floatFlowers,float2:float2,mask_obj:maskObj,
+  funfair_obj:funfairSign,clown_char:clownBody,musician_char:musicianBody,
+  dancer_char:dancerBody,dragon_char:dragonBody,fireworks_obj:fireworksObj,
+  costume_obj:costumeObj,pirate_char:pirateBody,street_sign:streetSign};
+const origMats={};
+Object.entries(targetMeshes).forEach(([k,v])=>{origMats[k]=v.material.clone();});
+const hlMat=new THREE.MeshLambertMaterial({color:0xFFFF00,emissive:0x555500});
+
+// ── PROXIMITY ──
+function checkProximity(){
+  if(puzzleActive||popupActive)return;
+  const px=player.position.x,pz=player.position.z;
+  nearNPC=null;nearTarget=null;
+  let bestN=Infinity,bestT=Infinity;
+  NPCS_LIST.forEach(n=>{const d=Math.hypot(n.position.x-px,n.position.z-pz);if(d<3.2&&d<bestN){bestN=d;nearNPC=n;}});
+  Object.keys(activeMissions).forEach(tid=>{const tp=TARGET_POS[tid];if(!tp)return;const d=Math.hypot(tp.x-px,tp.z-pz);if(d<3.2&&d<bestT){bestT=d;nearTarget=tid;}});
+  Object.entries(targetMeshes).forEach(([id,mesh])=>{
+    const isActive=!!activeMissions[id];const isNear=nearTarget===id;
+    if(isActive)mesh.material=isNear?hlMat:new THREE.MeshLambertMaterial({color:0xFFD700,emissive:0x444400});
+    else if(!collectedWords[MISSIONS.find(m=>m.targetId===id)?.word])mesh.material=origMats[id]?.clone()||mesh.material;
+  });
+  const ibtn=$('ibtn');
+  if((nearNPC||nearTarget)&&!popupActive&&!puzzleActive){
+    ibtn.style.display='block';
+    if(nearNPC){const d=npcDone[nearNPC.userData.id]||0,nm=getNPCMissions(nearNPC.userData.id);ibtn.textContent=d>=nm.length?`${nearNPC.userData.emoji} Completed!`:`Press E · Talk to ${nearNPC.userData.name} ${nearNPC.userData.emoji}`;}
+    else if(nearTarget)ibtn.textContent=`Press E · ${activeMissions[nearTarget]?.emoji||'🔍'} ${nearTarget}`;
+  } else ibtn.style.display='none';
+  NPCS_LIST.forEach(n=>{const done=npcDone[n.userData.id]||0;const nms=getNPCMissions(n.userData.id);const hasPend=done<nms.length&&!activeMissions[nms[done]?.targetId];n.userData.arrowG.visible=hasPend;});
+  const actMs=Object.values(activeMissions);
+  if(actMs.length>0){
+    const nn=actMs.reduce((b,m)=>{const tp=TARGET_POS[m.targetId];if(!tp)return b;const d=Math.hypot(tp.x-px,tp.z-pz);return(!b||d<b.d)?{m,d}:b;},null);
+    if(nn){const tp=TARGET_POS[nn.m.targetId];const dx=tp.x-px,dz=tp.z-pz,dist=Math.hypot(dx,dz);navArrowG.visible=dist>2.5;navArrowG.rotation.y=Math.atan2(dx,dz);}
+    else navArrowG.visible=false;
+  } else navArrowG.visible=false;
+}
+
+// ── AREA DETECTION ──
+const AREA_NAMES=['🎪 Float Zone','🎡 Funfair','🎭 Stage Area','🎊 Central Square','👗 Costume Shop','🎆 Fireworks Field','🎉 Parade Street'];
+let lastArea=-1;
+function detectArea(px,pz){
+  let a;
+  if(Math.abs(pz)<2)a=6; // parade road
+  else if(pz<0)a=px<0?0:1; // float zone / funfair
+  else if(px<-7)a=pz>7?4:2; // costume shop / stage
+  else if(px>7)a=pz>7?5:1; // fireworks / funfair
+  else a=3; // central
+  if(a!==lastArea){lastArea=a;showRoomTag(AREA_NAMES[a]);}
+}
+
+// ── MINIMAP ──
+const MM_W=130,MM_H=115,MM_S=3.0;
+const mmCtx=$('mmcv').getContext('2d');
+function drawMinimap(){
+  mmCtx.clearRect(0,0,MM_W,MM_H);
+  const cx=MM_W/2,cy=MM_H/2;
+  // Background
+  mmCtx.fillStyle='#4A8A2A';mmCtx.fillRect(0,0,MM_W,MM_H);
+  // Parade road
+  mmCtx.fillStyle='#666666';mmCtx.fillRect(0,cy-6,MM_W,12);
+  // Float zone
+  mmCtx.fillStyle='#B8A870';mmCtx.fillRect(0,0,cx,cy-6);
+  // Funfair
+  mmCtx.fillStyle='#D0A8C0';mmCtx.fillRect(cx,0,cx,cy-6);
+  // Stage
+  mmCtx.fillStyle='#C0A870';mmCtx.fillRect(0,cy+6,40,cy);
+  // Costume shop
+  mmCtx.fillStyle='#C0A8A0';mmCtx.fillRect(0,cy+40,50,MM_H);
+  // Fireworks
+  mmCtx.fillStyle='#8090C0';mmCtx.fillRect(cx+20,cy+40,MM_W,MM_H);
+  // Perimeter
+  mmCtx.strokeStyle='rgba(0,0,0,.4)';mmCtx.lineWidth=1;mmCtx.strokeRect(0,0,MM_W,MM_H);
+  // Active mission targets
+  Object.keys(activeMissions).forEach(tid=>{const tp=TARGET_POS[tid];if(!tp)return;mmCtx.fillStyle='#FFD700';mmCtx.font='10px serif';mmCtx.textAlign='center';mmCtx.fillText('★',cx+tp.x*MM_S,cy+tp.z*MM_S+3);});
+  // NPCs
+  NPCS_LIST.forEach(n=>{const done=npcDone[n.userData.id]||0;if(done<2){mmCtx.fillStyle=n.userData.bc;mmCtx.beginPath();mmCtx.arc(cx+n.position.x*MM_S,cy+n.position.z*MM_S,3,0,Math.PI*2);mmCtx.fill();}});
+  // Player
+  mmCtx.fillStyle='#2255CC';mmCtx.beginPath();mmCtx.arc(cx+player.position.x*MM_S,cy+player.position.z*MM_S,4.5,0,Math.PI*2);mmCtx.fill();
+  mmCtx.strokeStyle='white';mmCtx.lineWidth=1.5;mmCtx.stroke();
+}
+
+// ── ROOM TAG ──
+function showRoomTag(txt){const el=$('rtag');el.textContent=txt;el.style.display='block';el.style.animation='none';void el.offsetWidth;el.style.animation='ftag 2.2s forwards';setTimeout(()=>el.style.display='none',2200);}
+
+// ── STARS ──
+function spawnStars(){['⭐','🌟','🎉','✨','🎊'].forEach((s,i)=>{const el=document.createElement('div');el.className='star';el.textContent=s;el.style.cssText=`left:${20+i*15}%;top:55%;z-index:35`;document.body.appendChild(el);setTimeout(()=>el.remove(),1100);});}
+
+// ── CAMERA ──
+const camS=new THREE.Vector3(0,16,22);
+function updateCamera(){
+  const tx=player.position.x,tz=player.position.z;
+  camS.x+=(tx-camS.x)*.055;camS.z+=(tz+11-camS.z)*.055;camS.y+=(17-camS.y)*.055;
+  camera.position.copy(camS);camera.lookAt(tx,.5,tz);
+}
+
+// ── INPUT ──
+const keys={};
+window.addEventListener('keydown',e=>{keys[e.code]=true;['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].forEach(k=>e.code===k&&e.preventDefault());if((e.code==='KeyE'||e.code==='Space')&&!popupActive&&!puzzleActive)triggerInteract();if(e.code==='Escape'&&puzzleActive)closePuzzle();});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+const dpMap={['dp-u']:'ArrowUp',['dp-d']:'ArrowDown',['dp-l']:'ArrowLeft',['dp-r']:'ArrowRight'};
+Object.entries(dpMap).forEach(([id,code])=>{const el=$(id);el.addEventListener('touchstart',e=>{e.preventDefault();keys[code]=true;},{passive:false});el.addEventListener('touchend',e=>{e.preventDefault();keys[code]=false;},{passive:false});el.addEventListener('mousedown',()=>keys[code]=true);el.addEventListener('mouseup',()=>keys[code]=false);el.addEventListener('mouseleave',()=>keys[code]=false);});
+
+// ── MAIN LOOP ──
+const SPD=0.10;let bobT=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const t=Date.now()*.0015;
+  if(!popupActive&&!puzzleActive){
+    let dx=0,dz=0;
+    if(keys['KeyW']||keys['ArrowUp'])    dz-=SPD;
+    if(keys['KeyS']||keys['ArrowDown'])  dz+=SPD;
+    if(keys['KeyA']||keys['ArrowLeft'])  dx-=SPD;
+    if(keys['KeyD']||keys['ArrowRight']) dx+=SPD;
+    if(dx&&dz){dx*=.707;dz*=.707;}
+    player.position.x=Math.max(-19,Math.min(19,player.position.x+dx));
+    player.position.z=Math.max(-15.5,Math.min(14,player.position.z+dz));
+    if(dx||dz){player.rotation.y=Math.atan2(dx,dz);bobT+=.24;player.position.y=Math.abs(Math.sin(bobT))*.1;pArmL.rotation.x=Math.sin(bobT)*.42;pArmR.rotation.x=-Math.sin(bobT)*.42;}
+    else player.position.y*=.82;
+    detectArea(player.position.x,player.position.z);
+  }
+  // NPC idle animations
+  NPCS_LIST.forEach((n,i)=>{
+    const tt=t+i*1.3;
+    n.userData.armL.rotation.x=Math.sin(tt*.65)*.18;n.userData.armR.rotation.x=-Math.sin(tt*.65)*.18;
+    n.position.y=Math.sin(tt*.5)*.03;n.userData.head.rotation.y=Math.sin(tt*.35)*.15;
+    n.userData.arrowG.position.y=2.4+Math.abs(Math.sin(tt*2))*.22;n.userData.arrowG.rotation.y=tt;
+  });
+  if(navArrowG.visible)navArrowG.position.y=2.8+Math.sin(t*3)*.12;
+  // Dancer spins
+  dancerBody.rotation.y=t;
+  // Dragon wiggles
+  dragonBody.rotation.y=Math.sin(t*.8)*.15;
+  checkProximity();updateCamera();drawMinimap();
+  renderer.render(scene,camera);
+}
+
+// ── INIT ──
+updateUI();
+$('mt').innerHTML='🎪 Welcome to the Carnival! Talk to the characters with <span style="color:#FFD700">★ gold arrows</span>!<br><small style="opacity:.65">WASD/Arrows to move · E to interact</small>';
+animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
